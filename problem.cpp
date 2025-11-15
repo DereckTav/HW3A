@@ -16,15 +16,21 @@ std::vector<std::string> split(std::string s, std::string del) {
     return v;
 }
 
+// Base Problem
+Problem::Problem(std::string q, std::string a) : question(q), answer(a) {}
+
+std::string Problem::getQuestion() {
+    return question;
+}
+
+std::string Problem::getAnswer() {
+    return answer;
+}
+
 std::string FORMAT = "^([\\s\\S]*)\\\\answer\\{([\\s\\S]*)\\}[\\s\\S]*\\\\topic\\{(.*)\\}[\\s\\S]*\\\\difficulty\\{(.*)\\}";
 std::regex re(FORMAT);
 
-std::string Problem::getQuestion() {return question;}
-std::string Problem::getAnswer() {return answer;}
-std::string Problem::getTopic() {return topic;}
-int Problem::getDifficulty() {return difficulty;}
-
-Problem::Problem(std::string rawProblem) {
+TopicDifficultyProblem::TopicDifficultyProblem(std::string rawProblem) : Problem("", "") {
     std::smatch match;
     if (!std::regex_search(rawProblem, match, re) == true) {
         std::cerr << "Invalid problem: " << rawProblem;
@@ -35,7 +41,16 @@ Problem::Problem(std::string rawProblem) {
     topic = match.str(3);
     difficulty = std::stoi(match.str(4));
 }
-std::vector<Problem> Problem::problemList(std::string filename) {
+
+std::string TopicDifficultyProblem::getTopic() {
+    return topic;
+}
+
+int TopicDifficultyProblem::getDifficulty() {
+    return difficulty;
+}
+
+std::vector<TopicDifficultyProblem> TopicDifficultyProblem::problemList(std::string filename) {
     // Read problems from file
     std::ifstream file(filename);
     if (!file.is_open()) {
@@ -45,15 +60,13 @@ std::vector<Problem> Problem::problemList(std::string filename) {
     std::stringstream buffer;
     buffer << file.rdbuf();
     std::string str = buffer.str();
-
     // Split into individual problems, throw out header at beginning
     std::vector<std::string> problemStrings = split(str, "\\item");
     problemStrings.erase(problemStrings.begin());
-
     // Convert strings to Problems
-    std::vector<Problem> problems = {};
+    std::vector<TopicDifficultyProblem> problems = {};
     for (std::string problemString : problemStrings) {
-        Problem problem(problemString);
+        TopicDifficultyProblem problem(problemString);
         problems.push_back(problem);
     }
     return problems;

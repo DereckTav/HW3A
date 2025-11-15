@@ -1,11 +1,8 @@
-#include <ranges>
-#include <algorithm>
-#include <iostream>
-#include <fstream>
-#include <random>
-#include <map>
 #include <set>
 #include "problem.h"
+#include "validator.h"
+#include "selector.h"
+#include "writer.h"
 
 // ****************************************************************************
 // Configuration details
@@ -21,9 +18,9 @@ std::string FILENAME = "simple_test.tex";
 
 // Constraints on the problem choice.
 int NUM_PROBLEMS = 20; // The test must have 20 problems.
-int MIN_TOPIC = 3; // Each topic must be covered 
+int MIN_TOPIC = 3; // Each topic must be covered
 int MAX_TOPIC = 7; // by 3-7 problems.
-int MIN_DIFFICULTY = 65; // Total difficulty (using the difficulty defined 
+int MIN_DIFFICULTY = 65; // Total difficulty (using the difficulty defined
 int MAX_DIFFICULTY = 75; // in the problem bank) must be 65-75.
 
 // tex files to include in the test file
@@ -32,81 +29,30 @@ std::string CONTENT_HEADER = "simple_content_header.tex";
 
 // ****************************************************************************
 
-// Check whether a proposed test is valid according to the above constraints.
-bool valid(std::vector<Problem> test, std::set<std::string> topics) {
-    // Initialize metrics
-    int difficulty = 0;
-    std::map<std::string, int> topicCounts;
-    for (std::string topic : topics) {
-        topicCounts[topic] = 0;
-    }
+int main() {
+    // Read in problem list
+    std::vector<TopicDifficultyProblem> bank = TopicDifficultyProblem::problemList(BANK);
 
-    // Calculate the metrics
-    for (Problem p : test) {
-        difficulty += p.getDifficulty();
-        topicCounts[p.getTopic()] += 1;
-    }
-
-    // Check the metrics
-    if (difficulty < MIN_DIFFICULTY || difficulty > MAX_DIFFICULTY) {
-        return false;
-    }
-    for (std::string topic : topics) {
-        int count = topicCounts[topic];
-        if (count < MIN_TOPIC || count > MAX_TOPIC) {
-            return false;
-        }
-    }
-    return true;
-}
-
-// Given a bank of possible test problems, return randomly-chosen 
-// problems that form a valid test, according to the contraints above.
-std::vector<Problem> testProblems(std::vector<Problem> bank) {
-    // Determine the topics covered on the test
+    // Figure out what topics we have
     std::set<std::string> topics;
-    for (Problem p : bank) {
+    for (TopicDifficultyProblem p : bank) {
         topics.insert(p.getTopic());
     }
 
-    // Used for random generation
-    std::random_device rd;
-    std::mt19937 gen(rd());
+    // Create validator
+    TopicDifficultyValidator validator(MIN_TOPIC, MAX_TOPIC, MIN_DIFFICULTY, MAX_DIFFICULTY, topics);
 
-    while (true) {
-        std::shuffle(bank.begin(), bank.end(), gen);
-        std::vector<Problem> testProblems(bank.begin(), bank.begin() + NUM_PROBLEMS);
-        if (valid(testProblems, topics)) {
-            return testProblems;
-        }
-    }
-}
+    // Create selector (using the shuffle algorithm)
+    ShuffleSelector selector;
 
-int main() {
-    // Read in problem list and convert to Problem objects
-    std::vector<Problem> bank = Problem::problemList(BANK);
+    // Select problems
+    std::vector<TopicDifficultyProblem> test = selector.selectProblems(bank, NUM_PROBLEMS, &validator);
 
-    // Generate the test problems
-    std::vector<Problem> test = testProblems(bank);
+    // Create writer
+    SimpleWriter writer(TEX_HEADER, CONTENT_HEADER, TITLE);
 
-    // Open the file to write the test to
-    std::ofstream outputFile(FILENAME); 
-    if (!outputFile.is_open()) {
-        std::cerr << "Unable to open file." << std::endl;
-        return 1;
-    }
+    // Write the test
+    writer.writeTest(test, FILENAME);
 
-    // Write the header to the file
-    outputFile << "\\input{" << TEX_HEADER << "}\n";
-    outputFile << "\\newcommand{\\testtitle}{" << TITLE << "}\n";
-    outputFile << "\\input{" << CONTENT_HEADER << "}\n";
-
-    // Write the problems to the file
-    for (Problem problem : test) {
-        outputFile << "\\item " << problem.getQuestion() << "\n";
-    }
-
-    // End the file
-    outputFile << "\\end{enumerate}\n\\end{document}";
-    outputFile.close();
+    return 0;
 }

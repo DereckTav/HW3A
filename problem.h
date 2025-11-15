@@ -1,22 +1,28 @@
 #ifndef PROBLEM_H
 #define PROBLEM_H
-
 #include <string>
 #include <vector>
 
 class Problem {
-public:
-    std::string getQuestion();
-    std::string getAnswer();
-    std::string getTopic();
-    int getDifficulty();
-    Problem(std::string rawProblem);
-    static std::vector<Problem> problemList(std::string filename);
-private:
+protected:
     std::string question;
     std::string answer;
+public:
+    Problem(std::string q, std::string a);
+    virtual ~Problem() {}
+    std::string getQuestion();
+    std::string getAnswer();
+};
+
+class TopicDifficultyProblem : public Problem {
+private:
     std::string topic;
     int difficulty;
+public:
+    TopicDifficultyProblem(std::string rawProblem);
+    std::string getTopic();
+    int getDifficulty();
+    static std::vector<TopicDifficultyProblem> problemList(std::string filename);
 };
 
 #endif
