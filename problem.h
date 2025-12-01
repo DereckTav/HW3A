@@ -25,4 +25,17 @@ public:
     static std::vector<TopicDifficultyProblem> problemList(std::string filename);
 };
 
+class TopicAuthorLengthProblem : public Problem {
+private:
+    std::string topic;
+    std::string author;
+    bool isLong;
+public:
+    TopicAuthorLengthProblem(std::string rawProblem);
+    std::string getTopic();
+    std::string getAuthor();
+    bool getIsLong();
+    static std::vector<TopicAuthorLengthProblem> problemList(std::string filename);
+};
+
 #endif

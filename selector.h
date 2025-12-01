@@ -23,4 +23,12 @@ public:
         Validator* validator);
 };
 
+class GreedySelector {
+public:
+    std::vector<TopicAuthorLengthProblem> selectProblems(
+        std::vector<TopicAuthorLengthProblem> bank,
+        int numProblems,
+        TopicAuthorLengthValidator* validator);
+};
+
 #endif

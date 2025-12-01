@@ -22,4 +22,20 @@ public:
     bool isValid(std::vector<TopicDifficultyProblem> test);
 };
 
+class TopicAuthorLengthValidator {
+private:
+    int minPerTopic;
+    int maxPerTopic;
+    int minPerAuthor;
+    int maxPerAuthor;
+    int minLongProblems;
+    int maxLongProblems;
+    std::set<std::string> topics;
+    std::set<std::string> authors;
+public:
+    TopicAuthorLengthValidator(int minT, int maxT, int minA, int maxA, int minL, int maxL,
+    std::set<std::string> t, std::set<std::string> a);
+    bool isValid(std::vector<TopicAuthorLengthProblem> test);
+};
+
 #endif
